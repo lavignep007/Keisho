@@ -435,7 +435,9 @@ else()
             "${SM2_IMGUI_DIR}"
             "${SM2_IMGUI_DIR}/backends"
         )
-        target_link_libraries(sm2_imgui_gles PUBLIC SDL3::SDL3)
+        target_compile_definitions(sm2_imgui_gles PRIVATE IMGUI_IMPL_OPENGL_ES3)
+        find_library(SM2_IMGUI_GLES_LIBRARY NAMES GLESv2 REQUIRED)
+        target_link_libraries(sm2_imgui_gles PUBLIC SDL3::SDL3 "${SM2_IMGUI_GLES_LIBRARY}")
         if(NOT MSVC)
             target_compile_options(sm2_imgui_gles PRIVATE -w)
         endif()
