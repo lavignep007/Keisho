@@ -164,7 +164,7 @@ void PresentPass::present(u32 window_width, u32 window_height)
 
     // Clear the whole window so the letterbox bars are defined.
     Viewport(0, 0, static_cast<GLsizei>(window_width), static_cast<GLsizei>(window_height));
-    ClearColor(0.0F, 0.0F, 0.0F, 1.0F);
+    ClearColor(1.0F, 0.0F, 1.0F, 1.0F);
     Clear(GL_COLOR_BUFFER_BIT);
 
     // The viewport alone constrains the fullscreen triangle; no scissor needed.
@@ -216,7 +216,7 @@ void PresentPass::present(u32 window_width, u32 window_height)
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
 
     BindVertexArray(m_vao);
-    DrawArrays(GL_TRIANGLES, 0, 3);
+    // DIAGNOSTIC: DrawArrays(GL_TRIANGLES, 0, 3);
 }
 
 }  // namespace sm2::render::gl
