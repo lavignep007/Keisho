@@ -1,0 +1,64 @@
+name: Build Keisho for Ditto
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build-ditto:
+    name: ARM64 - SDL3 KMSDRM
+    runs-on: ubuntu-24.04-arm
+
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            cmake ninja-build build-essential glslc pkg-config \
+            libgles-dev libegl-dev \
+            libdrm-dev libgbm-dev \
+            libpugixml-dev libcurl4-openssl-dev \
+            libfontconfig-dev libharfbuzz-dev \
+            libvulkan-dev vulkan-validationlayers \
+            libx11-dev libxext-dev libxrandr-dev libxcursor-dev \
+            libxi-dev libxfixes-dev libxss-dev libxrender-dev libxtst-dev \
+            libasound2-dev libpulse-dev libudev-dev \
+            libwayland-dev libwayland-bin libxkbcommon-dev libdecor-0-dev \
+            ccache patchelf file desktop-file-utils
+
+      - name: Configure
+        run: |
+          cmake -S . -B build -G Ninja \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DCMAKE_DISABLE_FIND_PACKAGE_SDL3=ON \
+            -DSM2_BUILD_OPENGL_DESKTOP=OFF \
+            -DSM2_BUILD_OPENGL_ES=ON \
+            -DSM2_BUILD_VULKAN=ON \
+            -DSM2_LTO=ON \
+            -DSDL_KMSDRM=ON \
+            -DSDL_KMSDRM_SHARED=ON
+
+      - name: Validate SDL3 KMSDRM
+        run: |
+          CONFIG=$(find build -name SDL_build_config.h -print -quit)
+          test -n "$CONFIG"
+          grep -E '^#define SDL_VIDEO_DRIVER_KMSDRM 1$' "$CONFIG"
+          grep -E '^#define SDL_VIDEO_DRIVER_KMSDRM_DYNAMIC' "$CONFIG"
+
+      - name: Build
+        run: cmake --build build --parallel 4
+
+      - name: Install
+        run: cmake --install build --prefix keisho-ditto
+
+      - name: Package
+        run: |
+          tar czf keisho-ditto-aarch64.tar.gz keisho-ditto
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: keisho-ditto-aarch64
+          path: keisho-ditto-aarch64.tar.gz
