@@ -160,6 +160,11 @@ void PresentPass::upload_from_host(std::span<const u32> pixels)
 
 void PresentPass::present(u32 window_width, u32 window_height)
 {
+    static bool logged = false;
+    if (!logged) {
+        SM2_INFO("DITTO-DIAG: present called, %u x %u", window_width, window_height);
+        logged = true;
+    }
     BindFramebuffer(GL_FRAMEBUFFER, 0);
 
     // Clear the whole window so the letterbox bars are defined.

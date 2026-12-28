@@ -236,6 +236,11 @@ void GlBackend::composite_native_frame(u32 background_rgba, bool skip_3d)
 
 void GlBackend::submit_native_frame(std::span<const u32> pixels)
 {
+    static bool logged = false;
+    if (!logged) {
+        SM2_INFO("DITTO-DIAG: native frame received, %zu pixels", pixels.size());
+        logged = true;
+    }
     m_present.upload_from_host(pixels);
 }
 

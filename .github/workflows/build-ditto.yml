@@ -54,11 +54,27 @@ jobs:
       - name: Install
         run: cmake --install build --prefix keisho-ditto
 
+      - name: Build metadata
+        run: |
+          {
+            echo "Commit: $(git rev-parse HEAD)"
+            echo "Branch: ${GITHUB_REF_NAME}"
+            echo "Build UTC: $(date -u +'%Y-%m-%dT%H:%M:%SZ')"
+            echo "Run ID: ${GITHUB_RUN_ID}"
+            echo "Run attempt: ${GITHUB_RUN_ATTEMPT}"
+            echo "Architecture: $(uname -m)"
+          } > keisho-ditto/build-info.txt
+
+          cd keisho-ditto
+          sha256sum bin/keisho > SHA256SUMS
+          cat build-info.txt
+          cat SHA256SUMS
+
       - name: Package
         run: |
-          tar czf keisho-ditto-aarch64.tar.gz keisho-ditto
+          tar czf "keisho-ditto-aarch64-${GITHUB_SHA}.tar.gz" keisho-ditto
 
       - uses: actions/upload-artifact@v4
         with:
-          name: keisho-ditto-aarch64
-          path: keisho-ditto-aarch64.tar.gz
+          name: keisho-ditto-aarch64-${{ github.sha }}
+          path: keisho-ditto-aarch64-${{ github.sha }}.tar.gz
