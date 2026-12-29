@@ -59,6 +59,14 @@ bool Window::create(const WindowConfig& config)
         flags |= SDL_WINDOW_VULKAN;
     } else {
         // As above: report a missing GL library here.
+        // Ditto diagnostic: configure GLES before loading GL and creating the window.
+        if (SDL_strcmp(SDL_GetCurrentVideoDriver(), "kmsdrm") == 0) {
+            SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_ES);
+            SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+            SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+            SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+        }
+
         if (!SDL_GL_LoadLibrary(nullptr)) {
             SM2_ERROR("SDL_GL_LoadLibrary failed: %s", SDL_GetError());
             SM2_ERROR("An OpenGL loader is required. On Linux this is normally "
