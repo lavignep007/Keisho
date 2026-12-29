@@ -198,15 +198,7 @@ void Context::shutdown()
 
 void Context::swap()
 {
-    static bool logged = false;
-    const bool success = SDL_GL_SwapWindow(m_window);
-    if (!logged) {
-        SM2_INFO("DITTO-DIAG: first swap success=%d", static_cast<int>(success));
-        logged = true;
-    }
-    if (!success) {
-        SM2_ERROR("DITTO-DIAG: swap failed: %s", SDL_GetError());
-    }
+    SDL_GL_SwapWindow(m_window);
 }
 
 }  // namespace sm2::render::gl
