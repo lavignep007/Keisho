@@ -160,16 +160,11 @@ void PresentPass::upload_from_host(std::span<const u32> pixels)
 
 void PresentPass::present(u32 window_width, u32 window_height)
 {
-    static bool logged = false;
-    if (!logged) {
-        SM2_INFO("DITTO-DIAG: present called, %u x %u", window_width, window_height);
-        logged = true;
-    }
     BindFramebuffer(GL_FRAMEBUFFER, 0);
 
     // Clear the whole window so the letterbox bars are defined.
     Viewport(0, 0, static_cast<GLsizei>(window_width), static_cast<GLsizei>(window_height));
-    ClearColor(1.0F, 0.0F, 1.0F, 1.0F);
+    ClearColor(0.0F, 0.0F, 0.0F, 1.0F);
     Clear(GL_COLOR_BUFFER_BIT);
 
     // The viewport alone constrains the fullscreen triangle; no scissor needed.
@@ -221,7 +216,7 @@ void PresentPass::present(u32 window_width, u32 window_height)
     TexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
 
     BindVertexArray(m_vao);
-    // DIAGNOSTIC: DrawArrays(GL_TRIANGLES, 0, 3);
+    DrawArrays(GL_TRIANGLES, 0, 3);
 }
 
 }  // namespace sm2::render::gl
