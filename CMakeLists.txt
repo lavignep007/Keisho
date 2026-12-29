@@ -186,3 +186,23 @@ message(STATUS "  glslc           : ${SM2_GLSLC}")
 message(STATUS "  SDL3            : ${SM2_SDL3_ORIGIN}")
 message(STATUS "  HarfBuzz        : ${SM2_HARFBUZZ_ORIGIN}")
 message(STATUS "")
+
+# Ditto standalone graphics diagnostics
+option(DITTO_BUILD_DIAGNOSTICS "Build Ditto graphics diagnostics" OFF)
+
+if(DITTO_BUILD_DIAGNOSTICS)
+    find_library(DITTO_GLES_LIBRARY NAMES GLESv2 REQUIRED)
+
+    add_executable(sdl3_gles_test
+        tools/ditto/sdl3_gles_test.c
+    )
+
+    target_link_libraries(sdl3_gles_test PRIVATE
+        SDL3::SDL3
+        "${DITTO_GLES_LIBRARY}"
+    )
+
+    install(TARGETS sdl3_gles_test
+        RUNTIME DESTINATION bin
+    )
+endif()

@@ -38,7 +38,7 @@ jobs:
             -DSM2_BUILD_OPENGL_ES=ON \
             -DSM2_BUILD_VULKAN=ON \
             -DSM2_LTO=ON \
-            -DSDL_KMSDRM=ON \
+            -DDITTO_BUILD_DIAGNOSTICS=ON -DSDL_KMSDRM=ON \
             -DSDL_KMSDRM_SHARED=ON
 
       - name: Validate SDL3 KMSDRM
@@ -66,7 +66,7 @@ jobs:
           } > keisho-ditto/build-info.txt
 
           cd keisho-ditto
-          sha256sum bin/keisho > SHA256SUMS
+          sha256sum bin/keisho bin/sdl3_gles_test > SHA256SUMS
           cat build-info.txt
           cat SHA256SUMS
 

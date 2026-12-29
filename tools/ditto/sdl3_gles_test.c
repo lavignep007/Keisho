@@ -1,0 +1,106 @@
+#include <SDL3/SDL.h>
+#include <GLES3/gl3.h>
+#include <stdio.h>
+
+int main(void)
+{
+    SDL_Window *window = NULL;
+    SDL_GLContext context = NULL;
+    int result = 1;
+
+    if (!SDL_Init(SDL_INIT_VIDEO)) {
+        fprintf(stderr, "SDL_Init: %s\n", SDL_GetError());
+        return 1;
+    }
+
+    printf("Video driver: %s\n", SDL_GetCurrentVideoDriver());
+
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK,
+                        SDL_GL_CONTEXT_PROFILE_ES);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MAJOR_VERSION, 3);
+    SDL_GL_SetAttribute(SDL_GL_CONTEXT_MINOR_VERSION, 0);
+    SDL_GL_SetAttribute(SDL_GL_DOUBLEBUFFER, 1);
+
+    window = SDL_CreateWindow(
+        "Ditto SDL3 diagnostic",
+        1920, 1080,
+        SDL_WINDOW_OPENGL | SDL_WINDOW_FULLSCREEN
+    );
+
+    if (!window) {
+        fprintf(stderr, "CreateWindow: %s\n", SDL_GetError());
+        goto cleanup;
+    }
+
+    context = SDL_GL_CreateContext(window);
+
+    if (!context) {
+        fprintf(stderr, "CreateContext: %s\n", SDL_GetError());
+        goto cleanup;
+    }
+
+    printf("GL_VENDOR: %s\n", glGetString(GL_VENDOR));
+    printf("GL_RENDERER: %s\n", glGetString(GL_RENDERER));
+    printf("GL_VERSION: %s\n", glGetString(GL_VERSION));
+
+    int w, h;
+    SDL_GetWindowSizeInPixels(window, &w, &h);
+    printf("Drawable: %dx%d\n", w, h);
+
+    glViewport(0, 0, w, h);
+
+    if (!SDL_GL_SetSwapInterval(1))
+        printf("SwapInterval: %s\n", SDL_GetError());
+
+    for (int i = 0; i < 300; i++) {
+        SDL_Event event;
+
+        while (SDL_PollEvent(&event)) {
+            if (event.type == SDL_EVENT_QUIT)
+                goto success;
+        }
+
+        int color = (i / 100) % 3;
+
+        glClearColor(
+            color == 0 ? 1.0f : 0.0f,
+            color == 1 ? 1.0f : 0.0f,
+            color == 2 ? 1.0f : 0.0f,
+            1.0f
+        );
+
+        glClear(GL_COLOR_BUFFER_BIT);
+
+        GLenum error = glGetError();
+
+        if (error != GL_NO_ERROR) {
+            fprintf(stderr, "GL error: 0x%x\n", error);
+            goto cleanup;
+        }
+
+        if (!SDL_GL_SwapWindow(window)) {
+            fprintf(stderr, "Swap FAILED at frame %d: %s\n",
+                    i, SDL_GetError());
+            goto cleanup;
+        }
+
+        if (i % 100 == 0) {
+            printf("Frame %d: swap OK\n", i);
+            fflush(stdout);
+        }
+    }
+
+success:
+    printf("SUCCESS\n");
+    result = 0;
+
+cleanup:
+    if (context)
+        SDL_GL_DestroyContext(context);
+
+    if (window)
+        SDL_DestroyWindow(window);
+
+    SDL_Quit();
+    return result;
+}
